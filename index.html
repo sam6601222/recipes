@@ -249,7 +249,7 @@
   };
 
   const seen = new Set();
-  const data = JSON.parse($('#recipe-data').textContent).map(recipe => {
+  const data = JSON.parse($('#recipe-data').textContent).map((recipe, order) => {
     let id = 'r-' + hash(norm(recipe.name));
     while (seen.has(id)) id += 'x';
     seen.add(id);
@@ -261,10 +261,10 @@
     });
     return {
       id, ings, name: recipe.name, category: recipe.category || '', origin: recipe.origin || '', date: recipe.date || '',
-      steps: recipe.steps || [], sources: recipe.sources || [], notes: recipe.notes || '',
+      steps: recipe.steps || [], sources: recipe.sources || [], notes: recipe.notes || '', order,
       titleKey: norm([recipe.name, recipe.category, recipe.origin].filter(Boolean).join(' '))
     };
-  }).sort((a, b) => b.date.localeCompare(a.date));
+  }).sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order);
 
   const ingMatches = (ing, variants) => variants.some(v => ing.hay.some(name => name.includes(v)));
   const parseTerms = () => [...new Set(norm(q.value).split(/[\s,，、;；+＋]+/u).filter(Boolean))];
